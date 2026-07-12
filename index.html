@@ -66,17 +66,55 @@
   .num{font-variant-numeric:tabular-nums}
 
   /* ===== Header ===== */
-  header.top{display:flex; align-items:baseline; justify-content:space-between; gap:12px; margin-bottom:18px}
+  header.top{display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:18px; flex-wrap:wrap}
   .brand{font-size:26px; font-weight:800; letter-spacing:-.3px}
   .brand span{color:var(--accent)}
+  .head-left{display:flex; align-items:center; gap:8px}
   .today-date{color:var(--muted); font-size:13px}
+  .user-chip{display:flex; align-items:center; gap:6px; background:var(--accent-soft); color:var(--accent-ink); font-size:13px; font-weight:700; border-radius:99px; padding:4px 12px}
+  .user-chip button{background:none; border:none; color:var(--accent-ink); cursor:pointer; font-size:12px; font-family:inherit; text-decoration:underline; padding:0}
+
+  /* ===== Auth screen ===== */
+  #screen-auth{max-width:440px; margin:0 auto}
+  #screen-auth .welcome{text-align:center; margin:30px 0 24px}
+  #screen-auth .welcome .logo{font-size:44px}
+  #screen-auth .welcome h1{font-size:28px; font-weight:800; margin-top:6px}
+  #screen-auth .welcome p{color:var(--muted); font-size:14px; margin:6px 0 0}
+  .profile-list{display:flex; flex-direction:column; gap:8px; margin-bottom:14px}
+  .profile-list button{
+    display:flex; align-items:center; gap:12px; width:100%;
+    background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px 14px;
+    font-family:inherit; font-size:15px; color:var(--ink); cursor:pointer; box-shadow:var(--shadow);
+  }
+  .profile-list button:hover{border-color:var(--accent)}
+  .profile-list .avatar{width:38px; height:38px; border-radius:50%; background:var(--accent-soft); color:var(--accent-ink); display:flex; align-items:center; justify-content:center; font-weight:800; font-size:16px; flex-shrink:0}
+  .profile-list .pinfo{flex:1; text-align:right}
+  .profile-list .pname{font-weight:700}
+  .profile-list .pmeta{font-size:12px; color:var(--muted)}
+  .profile-list .pdel{background:none; border:none; color:var(--muted); font-size:15px; cursor:pointer; padding:4px 8px; border-radius:6px}
+  .profile-list .pdel:hover{color:var(--danger)}
+  form.setup{display:flex; flex-direction:column; gap:10px}
+  form.setup label{font-size:13px; font-weight:700; display:flex; flex-direction:column; gap:4px}
+  form.setup input, form.setup select{
+    font-family:inherit; font-size:15px; color:var(--ink);
+    background:var(--bg); border:1px solid var(--line); border-radius:10px; padding:10px 12px; width:100%;
+  }
+  form.setup input:focus-visible, form.setup select:focus-visible{outline:2px solid var(--accent); outline-offset:1px}
+  form.setup .row2{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+  form.setup button[type=submit]{
+    font-family:inherit; font-size:15px; font-weight:700; cursor:pointer;
+    background:var(--accent); color:#fff; border:none; border-radius:10px; padding:12px; margin-top:4px;
+  }
+  .divider{display:flex; align-items:center; gap:10px; color:var(--muted); font-size:13px; margin:16px 0}
+  .divider::before,.divider::after{content:""; flex:1; height:1px; background:var(--line)}
 
   /* ===== Tabs ===== */
   nav.tabs{
     position:fixed; bottom:0; right:0; left:0; z-index:20;
     background:var(--card); border-top:1px solid var(--line);
-    display:flex; justify-content:center; gap:4px; padding:6px 8px calc(6px + env(safe-area-inset-bottom));
+    display:none; justify-content:center; gap:4px; padding:6px 8px calc(6px + env(safe-area-inset-bottom));
   }
+  nav.tabs.visible{display:flex}
   nav.tabs button{
     flex:1; max-width:180px;
     background:none; border:none; cursor:pointer;
@@ -192,89 +230,142 @@
 
   .section{display:none}
   .section.active{display:block}
+  #screen-main{display:none}
   @media (prefers-reduced-motion: reduce){ *{transition:none !important} }
 </style>
 
 <div class="app" lang="ar">
-  <header class="top">
-    <h1 class="brand">خطوتي <span>●</span></h1>
-    <div class="today-date num" id="todayDate"></div>
-  </header>
 
-  <!-- ============ لوحة اليوم ============ -->
-  <section id="sec-home" class="section active">
-    <div class="stats" id="statsGrid"></div>
-
-    <div class="card">
-      <h2>رحلتك نحو الهدف <small>من 93 إلى 72 كجم</small></h2>
-      <div class="progress-wrap">
-        <div class="progress-bar"><div id="progFill" style="width:0%"></div></div>
-        <div class="progress-meta num"><span id="progStart">93 كجم</span><span id="progPct"></span><span>الهدف 72 كجم</span></div>
-      </div>
+  <!-- ============ شاشة الدخول / الملفات الشخصية ============ -->
+  <div id="screen-auth">
+    <div class="welcome">
+      <div class="logo">🥗</div>
+      <h1>خطوتي <span style="color:var(--accent)">●</span></h1>
+      <p>متابعة الوزن والرجيم والتمارين — لكل فرد ملفه الخاص</p>
     </div>
 
-    <div class="card">
-      <h2 id="todayMealsTitle">وجبات اليوم</h2>
-      <ul class="checklist" id="todayMeals"></ul>
+    <div id="profilesCard" class="card" style="display:none">
+      <h2>اختر ملفك</h2>
+      <div class="profile-list" id="profileList"></div>
+      <div class="divider">أو</div>
+      <button id="showCreateBtn" style="width:100%; font-family:inherit; font-size:14px; font-weight:700; cursor:pointer; background:none; color:var(--accent-ink); border:2px dashed var(--line); border-radius:10px; padding:12px">+ إنشاء ملف جديد</button>
     </div>
 
-    <div class="card">
-      <h2>تمرين اليوم</h2>
-      <ul class="checklist" id="todayExercise"></ul>
-    </div>
-  </section>
-
-  <!-- ============ الوزن ============ -->
-  <section id="sec-weight" class="section">
-    <div class="card">
-      <h2>سجّل وزنك <small>يفضَّل الوزن صباحاً قبل الأكل، مرة أو مرتين بالأسبوع</small></h2>
-      <form class="wform" id="weightForm">
-        <input type="number" id="wInput" step="0.1" min="40" max="200" placeholder="الوزن كجم" required>
-        <input type="date" id="wDate" class="num" required>
-        <button type="submit">إضافة</button>
+    <div id="createCard" class="card">
+      <h2>ملف جديد <small>بياناتك تُحفظ في هذا الجهاز فقط</small></h2>
+      <form class="setup" id="setupForm">
+        <label>الاسم
+          <input type="text" id="sName" maxlength="30" placeholder="مثال: عبدالله" required>
+        </label>
+        <div class="row2">
+          <label>الجنس
+            <select id="sGender">
+              <option value="m">ذكر</option>
+              <option value="f">أنثى</option>
+            </select>
+          </label>
+          <label>العمر
+            <input type="number" id="sAge" min="15" max="90" placeholder="سنة" required>
+          </label>
+        </div>
+        <div class="row2">
+          <label>الطول (سم)
+            <input type="number" id="sHeight" min="120" max="220" placeholder="سم" required>
+          </label>
+          <label>الوزن الحالي (كجم)
+            <input type="number" id="sWeight" min="35" max="250" step="0.1" placeholder="كجم" required>
+          </label>
+        </div>
+        <button type="submit">ابدأ رحلتي 🚀</button>
       </form>
-      <div class="chart-box" id="chartBox"></div>
     </div>
-    <div class="card">
-      <h2>سجل القياسات</h2>
-      <table class="wlog">
-        <thead><tr><th>التاريخ</th><th>الوزن</th><th>التغيّر</th><th></th></tr></thead>
-        <tbody id="wlogBody"></tbody>
-      </table>
-    </div>
-  </section>
+  </div>
 
-  <!-- ============ الرجيم ============ -->
-  <section id="sec-diet" class="section">
-    <div class="card">
-      <h2>خطة الأسبوع <small>وجبات اليوم ≈ 1500 سعرة + هامش 200 للمشروبات والإضافات — نزول متوقع 0.5–0.75 كجم أسبوعياً</small></h2>
-      <div class="day-nav" id="dietDayNav"></div>
-      <div id="dietDayView"></div>
-      <div class="note">💡 اضغط على أي وجبة لعرض المقادير وطريقة التحضير. اشرب كوبين ماء قبل كل وجبة رئيسية، وتجنّب السكر المضاف والمشروبات الغازية والعصائر المحلّاة.</div>
-    </div>
-  </section>
+  <!-- ============ التطبيق ============ -->
+  <div id="screen-main">
+    <header class="top">
+      <h1 class="brand">خطوتي <span>●</span></h1>
+      <div class="head-left">
+        <div class="user-chip"><span id="chipName"></span><button id="switchBtn" title="تبديل الملف">تبديل</button></div>
+        <div class="today-date num" id="todayDate"></div>
+      </div>
+    </header>
 
-  <!-- ============ التمارين ============ -->
-  <section id="sec-exercise" class="section">
-    <div class="card">
-      <h2>جدول التمارين الأسبوعي <small>مصمم لمبتدئ بوزن 90+ — لطيف على الركب والمفاصل</small></h2>
-      <div id="exList"></div>
-    </div>
-    <div class="card">
-      <h2>نصائح مهمة</h2>
-      <ul class="tips">
-        <li>🚶 حاول توصل <b>8–10 آلاف خطوة</b> يومياً — أهم عامل لحرق الدهون مع الرجيم.</li>
-        <li>💧 اشرب <b>2.5 إلى 3 لتر ماء</b> يومياً.</li>
-        <li>😴 نم <b>7–8 ساعات</b>؛ قلة النوم ترفع هرمون الجوع.</li>
-        <li>🧘 ابدأ كل تمرين بإحماء 5 دقائق (مشي بالمكان + تدوير المفاصل) وانهِ بإطالات.</li>
-        <li>⚖️ لا توزن نفسك يومياً — الوزن يتذبذب طبيعياً؛ مرتان بالأسبوع تكفي.</li>
-        <li>🍽️ إذا أكلت وجبة خارج الخطة، لا تعوّضها بالحرمان — ارجع للخطة من الوجبة التالية مباشرة.</li>
-      </ul>
-      <div class="note">⚕️ هذه الخطة إرشادية عامة. إذا عندك أي حالة صحية (سكري، ضغط، مشاكل قلب أو مفاصل) استشر طبيبك قبل البدء.</div>
-    </div>
-  </section>
+    <!-- لوحة اليوم -->
+    <section id="sec-home" class="section active">
+      <div class="stats" id="statsGrid"></div>
 
-  <nav class="tabs">
+      <div class="card">
+        <h2 id="goalTitle">رحلتك نحو الهدف</h2>
+        <div class="progress-wrap">
+          <div class="progress-bar"><div id="progFill" style="width:0%"></div></div>
+          <div class="progress-meta num"><span id="progStart"></span><span id="progPct"></span><span id="progTarget"></span></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 id="todayMealsTitle">وجبات اليوم</h2>
+        <ul class="checklist" id="todayMeals"></ul>
+      </div>
+
+      <div class="card">
+        <h2>تمرين اليوم</h2>
+        <ul class="checklist" id="todayExercise"></ul>
+      </div>
+    </section>
+
+    <!-- الوزن -->
+    <section id="sec-weight" class="section">
+      <div class="card">
+        <h2>سجّل وزنك <small>يفضَّل الوزن صباحاً قبل الأكل، مرة أو مرتين بالأسبوع</small></h2>
+        <form class="wform" id="weightForm">
+          <input type="number" id="wInput" step="0.1" min="35" max="250" placeholder="الوزن كجم" required>
+          <input type="date" id="wDate" class="num" required>
+          <button type="submit">إضافة</button>
+        </form>
+        <div class="chart-box" id="chartBox"></div>
+      </div>
+      <div class="card">
+        <h2>سجل القياسات</h2>
+        <table class="wlog">
+          <thead><tr><th>التاريخ</th><th>الوزن</th><th>التغيّر</th><th></th></tr></thead>
+          <tbody id="wlogBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- الرجيم -->
+    <section id="sec-diet" class="section">
+      <div class="card">
+        <h2>خطة الأسبوع <small>وجبات اليوم ≈ 1500 سعرة + هامش 200 للمشروبات والإضافات — نزول متوقع 0.5–0.75 كجم أسبوعياً</small></h2>
+        <div class="day-nav" id="dietDayNav"></div>
+        <div id="dietDayView"></div>
+        <div class="note">💡 اضغط على أي وجبة لعرض المقادير وطريقة التحضير. اشرب كوبين ماء قبل كل وجبة رئيسية، وتجنّب السكر المضاف والمشروبات الغازية والعصائر المحلّاة.</div>
+      </div>
+    </section>
+
+    <!-- التمارين -->
+    <section id="sec-exercise" class="section">
+      <div class="card">
+        <h2>جدول التمارين الأسبوعي <small>مصمم للمبتدئين — لطيف على الركب والمفاصل</small></h2>
+        <div id="exList"></div>
+      </div>
+      <div class="card">
+        <h2>نصائح مهمة</h2>
+        <ul class="tips">
+          <li>🚶 حاول توصل <b>8–10 آلاف خطوة</b> يومياً — أهم عامل لحرق الدهون مع الرجيم.</li>
+          <li>💧 اشرب <b>2.5 إلى 3 لتر ماء</b> يومياً.</li>
+          <li>😴 نم <b>7–8 ساعات</b>؛ قلة النوم ترفع هرمون الجوع.</li>
+          <li>🧘 ابدأ كل تمرين بإحماء 5 دقائق (مشي بالمكان + تدوير المفاصل) وانهِ بإطالات.</li>
+          <li>⚖️ لا توزن نفسك يومياً — الوزن يتذبذب طبيعياً؛ مرتان بالأسبوع تكفي.</li>
+          <li>🍽️ إذا أكلت وجبة خارج الخطة، لا تعوّضها بالحرمان — ارجع للخطة من الوجبة التالية مباشرة.</li>
+        </ul>
+        <div class="note">⚕️ هذه الخطة إرشادية عامة. إذا عندك أي حالة صحية (سكري، ضغط، مشاكل قلب أو مفاصل) استشر طبيبك قبل البدء.</div>
+      </div>
+    </section>
+  </div>
+
+  <nav class="tabs" id="tabsNav">
     <button data-sec="home" class="active"><span class="ic">🏠</span>اليوم</button>
     <button data-sec="weight"><span class="ic">⚖️</span>وزني</button>
     <button data-sec="diet"><span class="ic">🥗</span>الرجيم</button>
@@ -284,11 +375,9 @@
 
 <script>
 "use strict";
-/* ================= البيانات الثابتة ================= */
-const PROFILE = { height:170, age:33, startWeight:93, target:72, healthyMin:53.5, healthyMax:72 };
 const DAY_NAMES = ["السبت","الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة"];
 
-/* خطة الوجبات: 7 أيام × 4 وجبات، كل وجبة فيها وصفة كاملة */
+/* خطة الوجبات: 7 أيام × 4 وجبات، كل وجبة فيها وصفة كاملة بالجرامات */
 const DIET = [
  { day:"السبت", meals:[
   {type:"فطور", name:"شوفان بالحليب والموز", kcal:330,
@@ -405,29 +494,47 @@ const EXERCISES = [
  {day:"الخميس", tag:"cardio", tagName:"كارديو", title:"كارديو متقطع",
   items:["<b>25 دقيقة تبادلي:</b> دقيقتان مشي سريع + دقيقة مشي عادي","أفضل تمرين لحرق الدهون بدون إجهاد الركب","تقدر تستبدله بسباحة أو دراجة 30 دقيقة"]},
  {day:"الجمعة", tag:"rest", tagName:"راحة", title:"راحة كاملة",
-  items:["يوم الراحة جزء من الخطة — العضلات تُبنى وقت الراحة","حاول ما تجلس طول اليوم: صلاة الجمعة مشياً إذا المسجد قريب 🚶"]}
+  items:["يوم الراحة جزء من الخطة — العضلات تُبنى وقت الراحة","حاول ما تجلس طول اليوم 🚶"]}
 ];
 
-/* ================= التخزين ================= */
-const LS_W = "khatwa_weights", LS_C = "khatwa_checks";
-function loadWeights(){ try{ return JSON.parse(localStorage.getItem(LS_W)) || []; }catch(e){ return []; } }
-function saveWeights(a){ localStorage.setItem(LS_W, JSON.stringify(a)); }
-function loadChecks(){ try{ return JSON.parse(localStorage.getItem(LS_C)) || {}; }catch(e){ return {}; } }
-function saveChecks(c){ localStorage.setItem(LS_C, JSON.stringify(c)); }
-
-let weights = loadWeights();
-let checks = loadChecks();
-if(weights.length === 0){
-  weights = [{date: todayISO(), kg: PROFILE.startWeight}];
-  saveWeights(weights);
+/* ================= التخزين والملفات الشخصية ================= */
+const LS_KEY = "khatwa_v2";
+function loadStore(){
+  try{
+    const s = JSON.parse(localStorage.getItem(LS_KEY));
+    if(s && Array.isArray(s.profiles)) return s;
+  }catch(e){}
+  return {profiles:[], active:null};
 }
+function saveStore(){ localStorage.setItem(LS_KEY, JSON.stringify(store)); }
+let store = loadStore();
+
+/* ترحيل بيانات النسخة القديمة إن وجدت */
+(function migrate(){
+  try{
+    const oldW = JSON.parse(localStorage.getItem("khatwa_weights"));
+    if(oldW && oldW.length && store.profiles.length === 0){
+      const oldC = JSON.parse(localStorage.getItem("khatwa_checks")) || {};
+      store.profiles.push({id:Date.now(), name:"ملفي", gender:"m", age:33, height:170, weights:oldW, checks:oldC});
+      saveStore();
+      localStorage.removeItem("khatwa_weights");
+      localStorage.removeItem("khatwa_checks");
+    }
+  }catch(e){}
+})();
+
+function activeProfile(){ return store.profiles.find(p=>p.id===store.active) || null; }
 
 /* ================= أدوات ================= */
 function todayISO(){ const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
-function planIndexForToday(){ return (new Date().getDay()+1) % 7; } /* Sat=6→0, Sun=0→1 ... Fri=5→6 */
+function planIndexForToday(){ return (new Date().getDay()+1) % 7; }
 function fmtDate(iso){ const [y,m,d]=iso.split("-"); return d+"/"+m+"/"+y; }
-function latestWeight(){ const s=[...weights].sort((a,b)=>a.date.localeCompare(b.date)); return s.length? s[s.length-1].kg : PROFILE.startWeight; }
-function bmiOf(kg){ return kg/((PROFILE.height/100)**2); }
+function esc(s){ return String(s).replace(/[&<>"]/g, ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch])); }
+
+function sortedWeights(p){ return [...p.weights].sort((a,b)=>a.date.localeCompare(b.date)); }
+function latestWeight(p){ const s=sortedWeights(p); return s.length? s[s.length-1].kg : null; }
+function startWeight(p){ const s=sortedWeights(p); return s.length? s[0].kg : null; }
+function bmiOf(p, kg){ return kg/((p.height/100)**2); }
 function bmiCat(b){
   if(b<18.5) return {t:"نحافة", c:"warn"};
   if(b<25)  return {t:"وزن طبيعي ✓", c:"good"};
@@ -435,25 +542,115 @@ function bmiCat(b){
   if(b<35)  return {t:"سمنة درجة أولى", c:"warn"};
   return {t:"سمنة مرتفعة", c:"warn"};
 }
-function dailyCalories(kg){
-  const bmr = 10*kg + 6.25*PROFILE.height - 5*PROFILE.age + 5;
-  const tdee = bmr*1.25;
-  return Math.max(1500, Math.round((tdee-600)/50)*50);
+function healthyRange(p){
+  const h2 = (p.height/100)**2;
+  return {min: Math.round(18.5*h2), max: Math.round(24.9*h2)};
 }
-function esc(s){ return s.replace(/[&<>"]/g, ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch])); }
+function targetWeight(p){
+  const hr = healthyRange(p);
+  const start = startWeight(p);
+  if(start === null) return hr.max;
+  return Math.min(start, hr.max); /* إن كان ضمن الصحي فالهدف المحافظة */
+}
+function dailyCalories(p, kg){
+  const base = 10*kg + 6.25*p.height - 5*p.age;
+  const bmr = p.gender === "f" ? base - 161 : base + 5;
+  const tdee = bmr*1.25;
+  const floor = p.gender === "f" ? 1200 : 1500;
+  return Math.max(floor, Math.round((tdee-600)/50)*50);
+}
+
+/* ================= شاشة الدخول ================= */
+function renderAuth(){
+  const listCard = document.getElementById("profilesCard");
+  const createCard = document.getElementById("createCard");
+  const list = document.getElementById("profileList");
+  if(store.profiles.length){
+    listCard.style.display = "";
+    createCard.style.display = "none";
+    list.innerHTML = store.profiles.map(p=>{
+      const kg = latestWeight(p);
+      return `<button data-id="${p.id}">
+        <span class="avatar">${esc(p.name.trim().charAt(0) || "؟")}</span>
+        <span class="pinfo"><span class="pname">${esc(p.name)}</span><br>
+        <span class="pmeta num">${kg!==null? "آخر وزن: "+kg.toFixed(1)+" كجم" : "بدون قياسات بعد"}</span></span>
+        <span class="pdel" data-del="${p.id}" role="button" aria-label="حذف الملف">🗑</span>
+      </button>`;
+    }).join("");
+    list.querySelectorAll("button[data-id]").forEach(b=>{
+      b.addEventListener("click", e=>{
+        const del = e.target.closest("[data-del]");
+        if(del){
+          if(confirm("متأكد تبي تحذف هذا الملف وكل بياناته؟")){
+            store.profiles = store.profiles.filter(p=>p.id !== +del.dataset.del);
+            saveStore(); renderAuth();
+          }
+          return;
+        }
+        store.active = +b.dataset.id;
+        saveStore(); enterApp();
+      });
+    });
+  } else {
+    listCard.style.display = "none";
+    createCard.style.display = "";
+  }
+}
+document.getElementById("showCreateBtn").addEventListener("click", ()=>{
+  document.getElementById("profilesCard").style.display = "none";
+  document.getElementById("createCard").style.display = "";
+});
+document.getElementById("setupForm").addEventListener("submit", e=>{
+  e.preventDefault();
+  const p = {
+    id: Date.now(),
+    name: document.getElementById("sName").value.trim(),
+    gender: document.getElementById("sGender").value,
+    age: +document.getElementById("sAge").value,
+    height: +document.getElementById("sHeight").value,
+    weights: [{date: todayISO(), kg: +document.getElementById("sWeight").value}],
+    checks: {}
+  };
+  store.profiles.push(p);
+  store.active = p.id;
+  saveStore();
+  e.target.reset();
+  enterApp();
+});
+
+/* ================= الدخول والخروج ================= */
+function enterApp(){
+  document.getElementById("screen-auth").style.display = "none";
+  document.getElementById("screen-main").style.display = "block";
+  document.getElementById("tabsNav").classList.add("visible");
+  document.getElementById("chipName").textContent = activeProfile().name;
+  renderAll();
+}
+function exitToAuth(){
+  store.active = null;
+  saveStore();
+  document.getElementById("screen-main").style.display = "none";
+  document.getElementById("tabsNav").classList.remove("visible");
+  document.getElementById("screen-auth").style.display = "";
+  renderAuth();
+}
+document.getElementById("switchBtn").addEventListener("click", exitToAuth);
 
 /* ================= لوحة اليوم ================= */
 function renderStats(){
-  const kg = latestWeight();
-  const bmi = bmiOf(kg);
+  const p = activeProfile();
+  const kg = latestWeight(p);
+  const bmi = bmiOf(p, kg);
   const cat = bmiCat(bmi);
-  const toGo = Math.max(0, kg - PROFILE.target);
-  const kcal = dailyCalories(kg);
+  const hr = healthyRange(p);
+  const target = targetWeight(p);
+  const toGo = Math.max(0, kg - target);
+  const kcal = dailyCalories(p, kg);
   document.getElementById("statsGrid").innerHTML = `
     <div class="stat hero">
       <div class="label">وزنك الحالي</div>
       <div class="value num">${kg.toFixed(1)} <small>كجم</small></div>
-      <div class="sub num">باقي ${toGo.toFixed(1)} كجم للهدف</div>
+      <div class="sub num">${toGo>0? "باقي "+toGo.toFixed(1)+" كجم للهدف" : "وصلت الهدف 🎉"}</div>
     </div>
     <div class="stat">
       <div class="label">مؤشر كتلة الجسم BMI</div>
@@ -462,22 +659,30 @@ function renderStats(){
     </div>
     <div class="stat">
       <div class="label">الوزن المثالي لطولك</div>
-      <div class="value num">66–72 <small>كجم</small></div>
-      <div class="sub num">لطول ${PROFILE.height} سم</div>
+      <div class="value num">${hr.min}–${hr.max} <small>كجم</small></div>
+      <div class="sub num">لطول ${p.height} سم</div>
     </div>
     <div class="stat">
       <div class="label">سعراتك اليومية</div>
       <div class="value num">${kcal} <small>سعرة</small></div>
       <div class="sub">للنزول 0.5–0.75 كجم أسبوعياً</div>
     </div>`;
-  const total = PROFILE.startWeight - PROFILE.target;
-  const done = Math.min(total, Math.max(0, PROFILE.startWeight - kg));
-  const pct = Math.round(done/total*100);
+  const start = startWeight(p);
+  const total = start - target;
+  document.getElementById("goalTitle").innerHTML =
+    total > 0
+      ? `رحلتك نحو الهدف <small>من ${start.toFixed(0)} إلى ${target} كجم</small>`
+      : `أنت ضمن الوزن الصحي — حافظ عليه 💪`;
+  const done = total > 0 ? Math.min(total, Math.max(0, start - kg)) : 1;
+  const pct = total > 0 ? Math.round(done/total*100) : 100;
   document.getElementById("progFill").style.width = pct+"%";
   document.getElementById("progPct").textContent = "أنجزت "+pct+"٪";
+  document.getElementById("progStart").textContent = start.toFixed(0)+" كجم";
+  document.getElementById("progTarget").textContent = "الهدف "+target+" كجم";
 }
 
 function renderToday(){
+  const p = activeProfile();
   const idx = planIndexForToday();
   const plan = DIET[idx];
   const dateKey = todayISO();
@@ -486,22 +691,23 @@ function renderToday(){
   const mealsUl = document.getElementById("todayMeals");
   mealsUl.innerHTML = plan.meals.map((m,i)=>{
     const key = dateKey+"_m"+i;
-    const done = !!checks[key];
+    const done = !!p.checks[key];
     return `<li class="${done?"done":""}"><label><input type="checkbox" data-key="${key}" ${done?"checked":""}>
       <span class="t">${m.type}: ${esc(m.name)}</span><span class="k num">${m.kcal} سعرة</span></label></li>`;
   }).join("");
 
   const ex = EXERCISES[idx];
   const exKey = dateKey+"_ex";
-  const exDone = !!checks[exKey];
+  const exDone = !!p.checks[exKey];
   document.getElementById("todayExercise").innerHTML =
     `<li class="${exDone?"done":""}"><label><input type="checkbox" data-key="${exKey}" ${exDone?"checked":""}>
       <span class="t">${esc(ex.title)}</span><span class="k">${ex.tagName}</span></label></li>`;
 
   document.querySelectorAll('#todayMeals input, #todayExercise input').forEach(cb=>{
     cb.addEventListener("change", ()=>{
-      if(cb.checked) checks[cb.dataset.key]=1; else delete checks[cb.dataset.key];
-      saveChecks(checks);
+      const prof = activeProfile();
+      if(cb.checked) prof.checks[cb.dataset.key]=1; else delete prof.checks[cb.dataset.key];
+      saveStore();
       cb.closest("li").classList.toggle("done", cb.checked);
     });
   });
@@ -509,36 +715,42 @@ function renderToday(){
 
 /* ================= سجل الوزن ================= */
 function renderWeightLog(){
-  const sorted = [...weights].sort((a,b)=>b.date.localeCompare(a.date));
-  const asc = [...weights].sort((a,b)=>a.date.localeCompare(b.date));
+  const p = activeProfile();
+  const asc = sortedWeights(p);
+  const desc = [...asc].reverse();
   const tbody = document.getElementById("wlogBody");
-  tbody.innerHTML = sorted.map(w=>{
-    const i = asc.findIndex(x=>x.date===w.date && x.kg===w.kg);
-    let diff = "";
+  tbody.innerHTML = desc.map(w=>{
+    const i = asc.findIndex(x=>x.date===w.date);
+    let diff;
     if(i>0){
       const d = w.kg - asc[i-1].kg;
       if(Math.abs(d)>=0.05) diff = `<span class="num ${d<0?"diff-down":"diff-up"}">${d<0?"▼":"▲"} ${Math.abs(d).toFixed(1)}</span>`;
       else diff = `<span class="num">—</span>`;
     } else diff = `<span style="color:var(--muted)">البداية</span>`;
     return `<tr><td class="num">${fmtDate(w.date)}</td><td class="num"><b>${w.kg.toFixed(1)}</b> كجم</td><td>${diff}</td>
-      <td style="text-align:left"><button class="del" data-date="${w.date}" data-kg="${w.kg}" aria-label="حذف">✕</button></td></tr>`;
+      <td style="text-align:left"><button class="del" data-date="${w.date}" aria-label="حذف">✕</button></td></tr>`;
   }).join("");
   tbody.querySelectorAll("button.del").forEach(b=>{
     b.addEventListener("click", ()=>{
-      weights = weights.filter(w=>!(w.date===b.dataset.date && String(w.kg)===b.dataset.kg));
-      saveWeights(weights); renderAll();
+      const prof = activeProfile();
+      if(prof.weights.length <= 1){ alert("لا يمكن حذف آخر قياس — أضف قياساً جديداً أولاً."); return; }
+      prof.weights = prof.weights.filter(w=>w.date!==b.dataset.date);
+      saveStore();
+      renderAll();
     });
   });
   renderChart();
 }
 
 function renderChart(){
+  const p = activeProfile();
   const box = document.getElementById("chartBox");
-  const data = [...weights].sort((a,b)=>a.date.localeCompare(b.date));
+  const data = sortedWeights(p);
   if(data.length < 1){ box.innerHTML=""; return; }
+  const target = targetWeight(p);
   const W=680, H=300, PL=44, PR=16, PT=20, PB=34;
   const kgs = data.map(d=>d.kg);
-  let yMin = Math.min(PROFILE.target, ...kgs)-2;
+  let yMin = Math.min(target, ...kgs)-2;
   let yMax = Math.max(...kgs)+2;
   const x = i => data.length===1 ? PL+(W-PL-PR)/2 : PL + (W-PL-PR)*(i/(data.length-1));
   const y = v => PT + (H-PT-PB)*(1-(v-yMin)/(yMax-yMin));
@@ -549,15 +761,15 @@ function renderChart(){
     labels += `<text x="${PL-8}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="var(--muted)" class="num">${v}</text>`;
   }
   const pts = data.map((d,i)=>`${x(i)},${y(d.kg)}`).join(" ");
-  const area = `${PL},${y(yMin)+0} ${pts} ${x(data.length-1)},${H-PB}`;
-  const ty = y(PROFILE.target);
+  const area = `${PL},${H-PB} ${pts} ${x(data.length-1)},${H-PB}`;
+  const ty = y(target);
   const first = data[0], last = data[data.length-1];
   const xLabels = `<text x="${x(0)}" y="${H-10}" text-anchor="middle" font-size="11" fill="var(--muted)" class="num">${fmtDate(first.date)}</text>`
     + (data.length>1? `<text x="${x(data.length-1)}" y="${H-10}" text-anchor="middle" font-size="11" fill="var(--muted)" class="num">${fmtDate(last.date)}</text>`:"");
   box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="رسم بياني لتغير الوزن">
     ${grid}${labels}
     <line x1="${PL}" y1="${ty}" x2="${W-PR}" y2="${ty}" stroke="var(--amber)" stroke-width="1.5" stroke-dasharray="6 4"/>
-    <text x="${W-PR}" y="${ty-6}" text-anchor="end" font-size="11" fill="var(--amber)" font-weight="700">الهدف ${PROFILE.target} كجم</text>
+    <text x="${W-PR}" y="${ty-6}" text-anchor="end" font-size="11" fill="var(--amber)" font-weight="700">الهدف ${target} كجم</text>
     ${data.length>1? `<polygon points="${area}" fill="var(--accent)" opacity="0.08"/>
     <polyline points="${pts}" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`:""}
     ${data.map((d,i)=>`<circle cx="${x(i)}" cy="${y(d.kg)}" r="${i===data.length-1?5:3.5}" fill="var(--accent)" ${i===data.length-1?'stroke="var(--card)" stroke-width="2"':""}/>`).join("")}
@@ -568,12 +780,13 @@ function renderChart(){
 
 document.getElementById("weightForm").addEventListener("submit", e=>{
   e.preventDefault();
+  const p = activeProfile();
   const kg = parseFloat(document.getElementById("wInput").value);
   const date = document.getElementById("wDate").value;
   if(!kg || !date) return;
-  weights = weights.filter(w=>w.date!==date);
-  weights.push({date, kg});
-  saveWeights(weights);
+  p.weights = p.weights.filter(w=>w.date!==date);
+  p.weights.push({date, kg});
+  saveStore();
   document.getElementById("wInput").value="";
   renderAll();
 });
@@ -638,7 +851,12 @@ function renderAll(){
 document.getElementById("todayDate").textContent =
   new Date().toLocaleDateString("ar-SA-u-ca-gregory-nu-latn", {weekday:"long", day:"numeric", month:"long", year:"numeric"});
 document.getElementById("wDate").value = todayISO();
-renderAll();
+
+if(activeProfile()){
+  enterApp();
+} else {
+  renderAuth();
+}
 </script>
 
 </body>
