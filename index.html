@@ -1,0 +1,645 @@
+﻿<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+</head>
+<body style="margin:0">
+<title>خطوتي — متابعة الوزن والرجيم</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root{
+    --bg:#F7F5F0;
+    --card:#FFFFFF;
+    --ink:#22302C;
+    --muted:#6B7A75;
+    --line:#E4E0D6;
+    --accent:#177E63;
+    --accent-soft:#E3F1EC;
+    --accent-ink:#0E5A46;
+    --amber:#C97F2B;
+    --amber-soft:#F7ECDD;
+    --danger:#B4513E;
+    --chart-grid:#ECE8DE;
+    --shadow:0 1px 3px rgba(34,48,44,.07), 0 6px 20px rgba(34,48,44,.05);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#141B19;
+      --card:#1D2623;
+      --ink:#E7EEEA;
+      --muted:#93A39D;
+      --line:#2C3833;
+      --accent:#43BD97;
+      --accent-soft:#1E332C;
+      --accent-ink:#7ADBBD;
+      --amber:#E0A24F;
+      --amber-soft:#332A1C;
+      --danger:#E08A76;
+      --chart-grid:#26312D;
+      --shadow:0 1px 3px rgba(0,0,0,.3);
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#141B19; --card:#1D2623; --ink:#E7EEEA; --muted:#93A39D;
+    --line:#2C3833; --accent:#43BD97; --accent-soft:#1E332C; --accent-ink:#7ADBBD;
+    --amber:#E0A24F; --amber-soft:#332A1C; --danger:#E08A76; --chart-grid:#26312D;
+    --shadow:0 1px 3px rgba(0,0,0,.3);
+  }
+  :root[data-theme="light"]{
+    --bg:#F7F5F0; --card:#FFFFFF; --ink:#22302C; --muted:#6B7A75;
+    --line:#E4E0D6; --accent:#177E63; --accent-soft:#E3F1EC; --accent-ink:#0E5A46;
+    --amber:#C97F2B; --amber-soft:#F7ECDD; --danger:#B4513E; --chart-grid:#ECE8DE;
+    --shadow:0 1px 3px rgba(34,48,44,.07), 0 6px 20px rgba(34,48,44,.05);
+  }
+  *{box-sizing:border-box}
+  body{background:var(--bg)}
+  .app{
+    direction:rtl;
+    font-family:"Segoe UI", Tahoma, system-ui, sans-serif;
+    color:var(--ink);
+    max-width:820px;
+    margin:0 auto;
+    padding:20px 16px 90px;
+    line-height:1.6;
+  }
+  .app h1,.app h2,.app h3{margin:0; text-wrap:balance}
+  .num{font-variant-numeric:tabular-nums}
+
+  /* ===== Header ===== */
+  header.top{display:flex; align-items:baseline; justify-content:space-between; gap:12px; margin-bottom:18px}
+  .brand{font-size:26px; font-weight:800; letter-spacing:-.3px}
+  .brand span{color:var(--accent)}
+  .today-date{color:var(--muted); font-size:13px}
+
+  /* ===== Tabs ===== */
+  nav.tabs{
+    position:fixed; bottom:0; right:0; left:0; z-index:20;
+    background:var(--card); border-top:1px solid var(--line);
+    display:flex; justify-content:center; gap:4px; padding:6px 8px calc(6px + env(safe-area-inset-bottom));
+  }
+  nav.tabs button{
+    flex:1; max-width:180px;
+    background:none; border:none; cursor:pointer;
+    font-family:inherit; font-size:13px; font-weight:600;
+    color:var(--muted); padding:8px 4px; border-radius:10px;
+    display:flex; flex-direction:column; align-items:center; gap:2px;
+  }
+  nav.tabs button .ic{font-size:20px; line-height:1}
+  nav.tabs button.active{color:var(--accent-ink); background:var(--accent-soft)}
+  nav.tabs button:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+
+  /* ===== Cards ===== */
+  .card{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px; box-shadow:var(--shadow); margin-bottom:14px}
+  .card h2{font-size:17px; font-weight:700; margin-bottom:12px}
+  .card h2 small{color:var(--muted); font-weight:400; font-size:12px}
+
+  /* ===== Stat grid ===== */
+  .stats{display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; margin-bottom:14px}
+  .stat{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px; box-shadow:var(--shadow)}
+  .stat .label{font-size:12px; color:var(--muted); letter-spacing:.3px}
+  .stat .value{font-size:26px; font-weight:800; line-height:1.2}
+  .stat .value small{font-size:13px; font-weight:600; color:var(--muted)}
+  .stat .sub{font-size:12px; color:var(--muted)}
+  .stat.hero{background:var(--accent-soft); border-color:transparent}
+  .stat.hero .value{color:var(--accent-ink)}
+
+  .pill{display:inline-block; font-size:12px; font-weight:700; padding:2px 10px; border-radius:99px}
+  .pill.warn{background:var(--amber-soft); color:var(--amber)}
+  .pill.good{background:var(--accent-soft); color:var(--accent-ink)}
+
+  /* ===== Progress bar ===== */
+  .progress-wrap{margin-top:8px}
+  .progress-bar{height:10px; background:var(--line); border-radius:99px; overflow:hidden}
+  .progress-bar > div{height:100%; background:var(--accent); border-radius:99px; transition:width .4s ease}
+  .progress-meta{display:flex; justify-content:space-between; font-size:12px; color:var(--muted); margin-top:4px}
+
+  /* ===== Checklist ===== */
+  ul.checklist{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:8px}
+  ul.checklist li{display:flex; align-items:center; gap:10px}
+  ul.checklist label{display:flex; align-items:center; gap:10px; cursor:pointer; flex:1; padding:10px 12px; border:1px solid var(--line); border-radius:10px}
+  ul.checklist input{width:18px; height:18px; accent-color:var(--accent); cursor:pointer; flex-shrink:0}
+  ul.checklist li.done label{background:var(--accent-soft); border-color:transparent}
+  ul.checklist li.done .t{text-decoration:line-through; color:var(--muted)}
+  ul.checklist .t{flex:1; font-size:14px; font-weight:600}
+  ul.checklist .k{font-size:12px; color:var(--muted); white-space:nowrap}
+
+  /* ===== Weight form & list ===== */
+  form.wform{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px}
+  form.wform input{
+    font-family:inherit; font-size:15px; color:var(--ink);
+    background:var(--bg); border:1px solid var(--line); border-radius:10px; padding:10px 12px;
+  }
+  form.wform input:focus-visible{outline:2px solid var(--accent); outline-offset:1px}
+  form.wform input[type=number]{width:110px}
+  form.wform button{
+    font-family:inherit; font-size:14px; font-weight:700; cursor:pointer;
+    background:var(--accent); color:#fff; border:none; border-radius:10px; padding:10px 20px;
+  }
+  form.wform button:focus-visible{outline:2px solid var(--accent-ink); outline-offset:2px}
+  table.wlog{width:100%; border-collapse:collapse; font-size:14px}
+  table.wlog th{text-align:right; font-size:12px; color:var(--muted); font-weight:600; padding:6px 4px; border-bottom:1px solid var(--line)}
+  table.wlog td{padding:8px 4px; border-bottom:1px solid var(--line)}
+  table.wlog .diff-down{color:var(--accent-ink); font-weight:700}
+  table.wlog .diff-up{color:var(--danger); font-weight:700}
+  table.wlog button.del{background:none; border:none; color:var(--muted); cursor:pointer; font-size:15px; padding:2px 6px; border-radius:6px}
+  table.wlog button.del:hover{color:var(--danger)}
+  .chart-box{overflow-x:auto}
+  .chart-box svg{display:block; width:100%; height:auto}
+
+  /* ===== Diet plan ===== */
+  .day-nav{display:flex; gap:6px; flex-wrap:wrap; margin-bottom:14px}
+  .day-nav button{
+    font-family:inherit; font-size:13px; font-weight:700; cursor:pointer;
+    background:var(--card); color:var(--muted); border:1px solid var(--line); border-radius:99px; padding:6px 14px;
+  }
+  .day-nav button.active{background:var(--accent); border-color:var(--accent); color:#fff}
+  .day-nav button:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+  .meal{border:1px solid var(--line); border-radius:12px; margin-bottom:10px; overflow:hidden}
+  .meal summary{
+    list-style:none; cursor:pointer; padding:12px 14px;
+    display:flex; align-items:center; gap:10px;
+  }
+  .meal summary::-webkit-details-marker{display:none}
+  .meal summary:focus-visible{outline:2px solid var(--accent); outline-offset:-2px}
+  .meal .mtype{font-size:11px; font-weight:800; color:var(--accent-ink); background:var(--accent-soft); border-radius:6px; padding:2px 8px; white-space:nowrap}
+  .meal .mname{flex:1; font-weight:700; font-size:14px}
+  .meal .mkcal{font-size:12px; color:var(--muted); white-space:nowrap}
+  .meal .arrow{color:var(--muted); transition:transform .2s}
+  .meal[open] .arrow{transform:rotate(90deg)}
+  .meal .body{padding:0 14px 14px; border-top:1px dashed var(--line); font-size:14px}
+  .meal .body h4{margin:12px 0 4px; font-size:13px; color:var(--accent-ink)}
+  .meal .body ul, .meal .body ol{margin:0; padding-right:20px}
+  .meal .body li{margin-bottom:2px}
+  .day-total{text-align:left; font-size:13px; color:var(--muted); font-weight:700; padding:4px 2px}
+
+  /* ===== Exercises ===== */
+  .ex-day{border:1px solid var(--line); border-radius:12px; padding:14px; margin-bottom:10px}
+  .ex-day .ex-head{display:flex; align-items:center; gap:10px; margin-bottom:8px}
+  .ex-day .dname{font-weight:800; font-size:15px}
+  .ex-day .dtag{font-size:11px; font-weight:700; border-radius:6px; padding:2px 8px}
+  .ex-day .dtag.cardio{background:var(--amber-soft); color:var(--amber)}
+  .ex-day .dtag.strength{background:var(--accent-soft); color:var(--accent-ink)}
+  .ex-day .dtag.rest{background:var(--line); color:var(--muted)}
+  .ex-day ul{margin:0; padding-right:20px; font-size:14px}
+  .ex-day li{margin-bottom:4px}
+  .ex-day li b{font-weight:700}
+  .ex-day.today-ex{border-color:var(--accent); border-width:2px}
+
+  .tips{font-size:14px}
+  .tips li{margin-bottom:6px}
+
+  .note{font-size:12.5px; color:var(--muted); background:var(--bg); border:1px dashed var(--line); border-radius:10px; padding:10px 12px; margin-top:14px}
+
+  .section{display:none}
+  .section.active{display:block}
+  @media (prefers-reduced-motion: reduce){ *{transition:none !important} }
+</style>
+
+<div class="app" lang="ar">
+  <header class="top">
+    <h1 class="brand">خطوتي <span>●</span></h1>
+    <div class="today-date num" id="todayDate"></div>
+  </header>
+
+  <!-- ============ لوحة اليوم ============ -->
+  <section id="sec-home" class="section active">
+    <div class="stats" id="statsGrid"></div>
+
+    <div class="card">
+      <h2>رحلتك نحو الهدف <small>من 93 إلى 72 كجم</small></h2>
+      <div class="progress-wrap">
+        <div class="progress-bar"><div id="progFill" style="width:0%"></div></div>
+        <div class="progress-meta num"><span id="progStart">93 كجم</span><span id="progPct"></span><span>الهدف 72 كجم</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 id="todayMealsTitle">وجبات اليوم</h2>
+      <ul class="checklist" id="todayMeals"></ul>
+    </div>
+
+    <div class="card">
+      <h2>تمرين اليوم</h2>
+      <ul class="checklist" id="todayExercise"></ul>
+    </div>
+  </section>
+
+  <!-- ============ الوزن ============ -->
+  <section id="sec-weight" class="section">
+    <div class="card">
+      <h2>سجّل وزنك <small>يفضَّل الوزن صباحاً قبل الأكل، مرة أو مرتين بالأسبوع</small></h2>
+      <form class="wform" id="weightForm">
+        <input type="number" id="wInput" step="0.1" min="40" max="200" placeholder="الوزن كجم" required>
+        <input type="date" id="wDate" class="num" required>
+        <button type="submit">إضافة</button>
+      </form>
+      <div class="chart-box" id="chartBox"></div>
+    </div>
+    <div class="card">
+      <h2>سجل القياسات</h2>
+      <table class="wlog">
+        <thead><tr><th>التاريخ</th><th>الوزن</th><th>التغيّر</th><th></th></tr></thead>
+        <tbody id="wlogBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ============ الرجيم ============ -->
+  <section id="sec-diet" class="section">
+    <div class="card">
+      <h2>خطة الأسبوع <small>وجبات اليوم ≈ 1500 سعرة + هامش 200 للمشروبات والإضافات — نزول متوقع 0.5–0.75 كجم أسبوعياً</small></h2>
+      <div class="day-nav" id="dietDayNav"></div>
+      <div id="dietDayView"></div>
+      <div class="note">💡 اضغط على أي وجبة لعرض المقادير وطريقة التحضير. اشرب كوبين ماء قبل كل وجبة رئيسية، وتجنّب السكر المضاف والمشروبات الغازية والعصائر المحلّاة.</div>
+    </div>
+  </section>
+
+  <!-- ============ التمارين ============ -->
+  <section id="sec-exercise" class="section">
+    <div class="card">
+      <h2>جدول التمارين الأسبوعي <small>مصمم لمبتدئ بوزن 90+ — لطيف على الركب والمفاصل</small></h2>
+      <div id="exList"></div>
+    </div>
+    <div class="card">
+      <h2>نصائح مهمة</h2>
+      <ul class="tips">
+        <li>🚶 حاول توصل <b>8–10 آلاف خطوة</b> يومياً — أهم عامل لحرق الدهون مع الرجيم.</li>
+        <li>💧 اشرب <b>2.5 إلى 3 لتر ماء</b> يومياً.</li>
+        <li>😴 نم <b>7–8 ساعات</b>؛ قلة النوم ترفع هرمون الجوع.</li>
+        <li>🧘 ابدأ كل تمرين بإحماء 5 دقائق (مشي بالمكان + تدوير المفاصل) وانهِ بإطالات.</li>
+        <li>⚖️ لا توزن نفسك يومياً — الوزن يتذبذب طبيعياً؛ مرتان بالأسبوع تكفي.</li>
+        <li>🍽️ إذا أكلت وجبة خارج الخطة، لا تعوّضها بالحرمان — ارجع للخطة من الوجبة التالية مباشرة.</li>
+      </ul>
+      <div class="note">⚕️ هذه الخطة إرشادية عامة. إذا عندك أي حالة صحية (سكري، ضغط، مشاكل قلب أو مفاصل) استشر طبيبك قبل البدء.</div>
+    </div>
+  </section>
+
+  <nav class="tabs">
+    <button data-sec="home" class="active"><span class="ic">🏠</span>اليوم</button>
+    <button data-sec="weight"><span class="ic">⚖️</span>وزني</button>
+    <button data-sec="diet"><span class="ic">🥗</span>الرجيم</button>
+    <button data-sec="exercise"><span class="ic">🏃</span>التمارين</button>
+  </nav>
+</div>
+
+<script>
+"use strict";
+/* ================= البيانات الثابتة ================= */
+const PROFILE = { height:170, age:33, startWeight:93, target:72, healthyMin:53.5, healthyMax:72 };
+const DAY_NAMES = ["السبت","الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة"];
+
+/* خطة الوجبات: 7 أيام × 4 وجبات، كل وجبة فيها وصفة كاملة */
+const DIET = [
+ { day:"السبت", meals:[
+  {type:"فطور", name:"شوفان بالحليب والموز", kcal:330,
+   ing:["شوفان 40غ (4 ملاعق كبيرة)","حليب قليل الدسم 240 مل (كوب)","نصف موزة 60غ","رشة قرفة"],
+   steps:["اطبخ الشوفان مع الحليب على نار هادئة 5 دقائق مع التحريك.","أضف الموز والقرفة وقدّمه دافئاً."]},
+  {type:"غداء", name:"دجاج مشوي مع أرز بني وسلطة", kcal:560,
+   ing:["صدر دجاج 150غ","أرز بني 90غ ني (نصف كوب — يصير 250غ مطبوخ)","خس وطماطم وخيار 150غ","زيت زيتون 5غ (ملعقة صغيرة) وليمون","بهارات: ملح، فلفل، بابريكا، ثوم"],
+   steps:["تبّل الدجاج بالبهارات والثوم واتركه 15 دقيقة.","اشوِه على مقلاة أو شواية 6–7 دقائق لكل جهة.","اسلق الأرز البني حسب التعليمات.","قطّع السلطة وتبّلها بالزيت والليمون."]},
+  {type:"عشاء", name:"سلطة تونة بالتوست الأسمر", kcal:400,
+   ing:["تونة بالماء علبة 100غ (بعد التصفية)","خس وطماطم وخيار وبصل 150غ","عصير ليمونة","توست أسمر حبتان 50غ"],
+   steps:["اخلط التونة مع الخضار المقطعة.","أضف الليمون ورشة فلفل أسود.","قدّمها مع التوست الأسمر."]},
+  {type:"سناك", name:"زبادي يوناني + تفاحة", kcal:220,
+   ing:["زبادي يوناني قليل الدسم 170غ (علبة)","تفاحة متوسطة 180غ"],
+   steps:["كلها بين الغداء والعشاء عند الجوع."]}
+ ]},
+ { day:"الأحد", meals:[
+  {type:"فطور", name:"بيض مسلوق مع توست وخضار", kcal:350,
+   ing:["بيضتان مسلوقتان 100غ","توست أسمر حبتان 50غ","خيار وطماطم 100غ","رشة ملح وزعتر"],
+   steps:["اسلق البيض 8–10 دقائق.","قدّمه مع التوست والخضار الطازجة."]},
+  {type:"غداء", name:"سمك مشوي مع بطاطا وخضار سوتيه", kcal:550,
+   ing:["سمك 150غ (هامور/سلمون/بلطي)","بطاطا متوسطة 150غ","خضار مشكلة 150غ (كوسا، جزر، فلفل)","زيت زيتون 5غ (ملعقة صغيرة)، ليمون، كمون"],
+   steps:["تبّل السمك بالليمون والكمون والثوم.","اشوِه بالفرن على 200° لمدة 20 دقيقة.","اشوِ البطاطا معه بالفرن شرائح.","سوّي الخضار على مقلاة بملعقة الزيت 5 دقائق."]},
+  {type:"عشاء", name:"شوربة عدس + سلطة خضراء", kcal:400,
+   ing:["عدس أحمر 100غ ني (نصف كوب)","بصلة 80غ وجزرة مبشورة 60غ","مكعب مرق قليل الملح + كمون","سلطة خضراء 150غ بالليمون","نصف رغيف بر 45غ (اختياري ضمن السعرات)"],
+   steps:["اسلق العدس مع البصل والجزر حتى ينضج (20 دقيقة).","اضرب الشوربة بالخلاط وأضف الكمون.","قدّمها ساخنة مع السلطة."]},
+  {type:"سناك", name:"حفنة لوز + شاي أخضر", kcal:180,
+   ing:["لوز نيء 20غ (حوالي 15 حبة)","شاي أخضر بدون سكر"],
+   steps:["اللوز يشبع ويمدّك بدهون صحية — لا تزد عن الحفنة."]}
+ ]},
+ { day:"الاثنين", meals:[
+  {type:"فطور", name:"لبنة لايت بالزعتر وخبز بر", kcal:350,
+   ing:["لبنة قليلة الدسم 60غ (3 ملاعق كبيرة)","زيت زيتون 5غ + زعتر","خبز بر نصف رغيف 45غ","خيار وطماطم 100غ"],
+   steps:["افرد اللبنة ورش عليها الزعتر والزيت.","قدّمها مع الخبز والخضار."]},
+  {type:"غداء", name:"كبسة دجاج صحية", kcal:600,
+   ing:["صدر دجاج مسحّب 150غ","أرز بسمتي أو بني 90غ ني (نصف كوب)","بصل 80غ، طماطم 100غ، ثوم","بهارات كبسة، لومي، هيل","زيت 5غ (ملعقة صغيرة) — بدون سمن","سلطة يمنية (طماطم مبشورة 100غ بالفلفل والليمون)"],
+   steps:["شوّح البصل بملعقة الزيت ثم أضف الدجاج والبهارات.","أضف الطماطم واللومي وغمرها بالماء واتركها 15 دقيقة.","أضف الأرز واطبخه على نار هادئة حتى ينضج.","قدّمها مع السلطة الحارة."]},
+  {type:"عشاء", name:"سلطة دجاج بالأفوكادو", kcal:430,
+   ing:["دجاج مشوي 100غ (من الغداء)","نصف حبة أفوكادو 75غ","خس وجرجير وطماطم كرزية 120غ","ليمون ورشة ملح"],
+   steps:["قطّع كل المكونات واخلطها.","تبّلها بالليمون — الأفوكادو يغني عن الزيت."]},
+  {type:"سناك", name:"زبادي بالفراولة أو التوت", kcal:150,
+   ing:["زبادي قليل الدسم 170غ (علبة)","فراولة أو توت 75غ (نصف كوب)"],
+   steps:["اخلطها وكلها باردة."]}
+ ]},
+ { day:"الثلاثاء", meals:[
+  {type:"فطور", name:"سموذي الشوفان والموز", kcal:380,
+   ing:["حليب قليل الدسم 240 مل (كوب)","شوفان 30غ (3 ملاعق كبيرة)","موزة صغيرة 90غ","زبدة فول سوداني 8غ (ملعقة صغيرة)","ثلج"],
+   steps:["اخلط كل المكونات بالخلاط دقيقة واحدة.","فطور سريع لأيام الزحمة."]},
+  {type:"غداء", name:"ستيك لحم مشوي مع برغل وسلطة", kcal:560,
+   ing:["لحم بقري قليل الدهن 130غ","برغل 90غ ني (نصف كوب)","سلطة خضراء كبيرة 200غ","زيت زيتون 5غ (ملعقة صغيرة)","ملح، فلفل أسود، روزماري"],
+   steps:["تبّل اللحم واتركه بحرارة الغرفة 15 دقيقة.","اشوِه على مقلاة حامية 3–4 دقائق لكل جهة.","اسلق البرغل مثل الأرز (15 دقيقة).","ارتاح اللحم 5 دقائق قبل التقطيع."]},
+  {type:"عشاء", name:"أومليت بالخضار مع توست", kcal:380,
+   ing:["بيضتان 100غ","فلفل ملون وبصل وسبانخ 100غ","جبن موزاريلا لايت 20غ (اختياري)","توست أسمر حبة 25غ"],
+   steps:["اخفق البيض وأضف الخضار المقطعة.","اطبخه على مقلاة غير لاصقة بدون زيت أو برذاذ خفيف.","قدّمه مع التوست."]},
+  {type:"سناك", name:"خضار مقرمشة مع حمص", kcal:150,
+   ing:["جزر وخيار أصابع 150غ","حمص 30غ (ملعقتان كبيرتان، متبل بالليمون)"],
+   steps:["اغمس الخضار بالحمص — سناك مشبع وخفيف."]}
+ ]},
+ { day:"الأربعاء", meals:[
+  {type:"فطور", name:"فول بزيت الزيتون", kcal:380,
+   ing:["فول مدمس 260غ (كوب مطبوخ)","زيت زيتون 5غ (ملعقة صغيرة)","طماطم وبصل مفروم 80غ","ليمون وكمون","ربع رغيف بر 22غ"],
+   steps:["اهرس الفول مع الليمون والكمون.","أضف الطماطم والبصل والزيت.","كله مع ربع رغيف فقط — الفول نفسه مشبع."]},
+  {type:"غداء", name:"مكرونة قمح كامل بالتونة", kcal:550,
+   ing:["مكرونة قمح كامل 80غ ني","تونة بالماء علبة 100غ (بعد التصفية)","صلصة طماطم طبيعية 120غ","ثوم، بصل، ريحان","زيت زيتون 5غ (ملعقة صغيرة)"],
+   steps:["اسلق المكرونة حسب التعليمات.","شوّح الثوم والبصل، أضف الصلصة ثم التونة.","اخلط المكرونة بالصوص وقدّمها."]},
+  {type:"عشاء", name:"صدر دجاج مع خضار مشوية", kcal:420,
+   ing:["صدر دجاج 120غ","كوسا وفلفل وباذنجان وبصل 250غ","زيت زيتون 5غ (ملعقة صغيرة)","بهارات مشكلة"],
+   steps:["قطّع الخضار والدجاج مكعبات وتبّلها.","اشوِها بالفرن 25 دقيقة على 200°."]},
+  {type:"سناك", name:"برتقالة + قهوة بدون سكر", kcal:120,
+   ing:["برتقالة متوسطة 140غ","قهوة عربية أو أمريكية بدون سكر"],
+   steps:["الفاكهة الكاملة أفضل من عصيرها دائماً."]}
+ ]},
+ { day:"الخميس", meals:[
+  {type:"فطور", name:"شوفان بالتفاح والقرفة", kcal:340,
+   ing:["شوفان 40غ (4 ملاعق كبيرة)","حليب قليل الدسم 240 مل (كوب)","نصف تفاحة مبشورة 90غ","قرفة وعسل 7غ (ملعقة صغيرة)"],
+   steps:["اطبخ الشوفان بالحليب 5 دقائق.","أضف التفاح والقرفة والعسل."]},
+  {type:"غداء", name:"صالونة دجاج بالخضار مع أرز", kcal:580,
+   ing:["دجاج مسحّب 150غ","بطاطا وجزر وكوسا وطماطم 250غ","أرز 90غ ني (نصف كوب)","بهارات صالونة، ثوم، زنجبيل"],
+   steps:["شوّح الدجاج مع الثوم والبهارات.","أضف الخضار والطماطم المهروسة وغطها بالماء.","اتركها تغلي على نار هادئة 25 دقيقة.","قدّمها مع الأرز المسلوق."]},
+  {type:"عشاء", name:"زبادي بالخيار + توست", kcal:280,
+   ing:["زبادي قليل الدسم 170غ (كوب)","خيارة مبشورة 100غ + نعناع ورشة ملح","توست أسمر حبتان 50غ"],
+   steps:["اخلط الزبادي بالخيار والنعناع.","عشاء خفيف قبل يوم الجمعة."]},
+  {type:"سناك", name:"حفنة لوز أو جوز", kcal:180,
+   ing:["مكسرات نيئة غير مملحة 20غ (حفنة صغيرة)"],
+   steps:["وزنها مرة وحدة عشان تعرف مقدار الحفنة الصح."]}
+ ]},
+ { day:"الجمعة", meals:[
+  {type:"فطور", name:"شكشوكة خفيفة", kcal:360,
+   ing:["بيضتان 100غ","طماطم مفرومة 150غ وبصل وفلفل","زيت زيتون 5غ (ملعقة صغيرة)","ربع رغيف بر 22غ"],
+   steps:["شوّح البصل والفلفل ثم أضف الطماطم حتى تتسبك.","اكسر البيض فوقها وغطِّ المقلاة 3 دقائق."]},
+  {type:"غداء", name:"مندي دجاج (نسخة الجمعة المعتدلة)", kcal:650,
+   ing:["ربع دجاجة مسحّبة الجلد (لحم صافي ≈ 200غ)","أرز مندي مطبوخ 180غ (كوب — نصف الكمية المعتادة)","سلطة خضراء كبيرة 200غ + سلطة حارة","تمرة وحدة 9غ حلا"],
+   steps:["يوم الجمعة اجتماعي — كل مندي مع الأهل بس بذكاء:","انزع الجلد، خذ نصف كمية الأرز المعتادة.","عبّي نصف الصحن سلطة قبل ما تبدأ.","اكتفِ بتمرة أو اثنتين بدل الحلا."]},
+  {type:"عشاء", name:"سلطة خضراء بالزبادي", kcal:220,
+   ing:["زبادي قليل الدسم 170غ","خس وخيار ونعناع 150غ","عشاء خفيف جداً لموازنة غداء الجمعة"],
+   steps:["اخلط وكل — خفيف عشان الغداء كان أثقل."]},
+  {type:"سناك", name:"فاكهة موسمية", kcal:100,
+   ing:["حبة فاكهة واحدة ≈ 150غ (تفاح/برتقال/شمام شريحة)"],
+   steps:["خلّها بعد العصر مع الشاهي الأخضر."]}
+ ]}
+];
+
+/* التمارين */
+const EXERCISES = [
+ {day:"السبت", tag:"cardio", tagName:"كارديو", title:"مشي سريع",
+  items:["مشي سريع <b>30–40 دقيقة</b> (بالممشى أو السير الكهربائي)","السرعة الصح: تقدر تتكلم لكن ما تقدر تغني","إحماء 5 دقائق مشي عادي قبلها"]},
+ {day:"الأحد", tag:"strength", tagName:"مقاومة", title:"تمارين مقاومة منزلية — الجزء السفلي",
+  items:["<b>سكوات على كرسي:</b> 3 مجموعات × 12 تكرار (انزل حتى تلمس الكرسي وارجع)","<b>جسر المؤخرة:</b> 3 × 12 (نائم على ظهرك، ارفع الحوض)","<b>ضغط على الحائط:</b> 3 × 10","<b>بلانك على الركب:</b> 3 × 20 ثانية","راحة دقيقة بين المجموعات"]},
+ {day:"الاثنين", tag:"cardio", tagName:"كارديو", title:"مشي + إطالات",
+  items:["مشي <b>30 دقيقة</b> بوتيرة متوسطة","إطالات 10 دقائق بعدها (رقبة، أكتاف، خلفية الفخذ)"]},
+ {day:"الثلاثاء", tag:"strength", tagName:"مقاومة", title:"تمارين مقاومة منزلية — الجزء العلوي",
+  items:["<b>تجديف بدمبل أو قنينتي ماء:</b> 3 × 12","<b>ضغط على الركب:</b> 3 × 8–10","<b>رفع جانبي للأكتاف:</b> 3 × 12","<b>طعنات (لنجز) ثابتة:</b> 3 × 8 لكل رجل","<b>بلانك:</b> 3 × 25 ثانية"]},
+ {day:"الأربعاء", tag:"rest", tagName:"راحة نشطة", title:"راحة نشطة",
+  items:["مشي خفيف <b>20 دقيقة</b> بعد العشاء","تحرّك كل ساعة إذا كان دوامك مكتبي"]},
+ {day:"الخميس", tag:"cardio", tagName:"كارديو", title:"كارديو متقطع",
+  items:["<b>25 دقيقة تبادلي:</b> دقيقتان مشي سريع + دقيقة مشي عادي","أفضل تمرين لحرق الدهون بدون إجهاد الركب","تقدر تستبدله بسباحة أو دراجة 30 دقيقة"]},
+ {day:"الجمعة", tag:"rest", tagName:"راحة", title:"راحة كاملة",
+  items:["يوم الراحة جزء من الخطة — العضلات تُبنى وقت الراحة","حاول ما تجلس طول اليوم: صلاة الجمعة مشياً إذا المسجد قريب 🚶"]}
+];
+
+/* ================= التخزين ================= */
+const LS_W = "khatwa_weights", LS_C = "khatwa_checks";
+function loadWeights(){ try{ return JSON.parse(localStorage.getItem(LS_W)) || []; }catch(e){ return []; } }
+function saveWeights(a){ localStorage.setItem(LS_W, JSON.stringify(a)); }
+function loadChecks(){ try{ return JSON.parse(localStorage.getItem(LS_C)) || {}; }catch(e){ return {}; } }
+function saveChecks(c){ localStorage.setItem(LS_C, JSON.stringify(c)); }
+
+let weights = loadWeights();
+let checks = loadChecks();
+if(weights.length === 0){
+  weights = [{date: todayISO(), kg: PROFILE.startWeight}];
+  saveWeights(weights);
+}
+
+/* ================= أدوات ================= */
+function todayISO(){ const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+function planIndexForToday(){ return (new Date().getDay()+1) % 7; } /* Sat=6→0, Sun=0→1 ... Fri=5→6 */
+function fmtDate(iso){ const [y,m,d]=iso.split("-"); return d+"/"+m+"/"+y; }
+function latestWeight(){ const s=[...weights].sort((a,b)=>a.date.localeCompare(b.date)); return s.length? s[s.length-1].kg : PROFILE.startWeight; }
+function bmiOf(kg){ return kg/((PROFILE.height/100)**2); }
+function bmiCat(b){
+  if(b<18.5) return {t:"نحافة", c:"warn"};
+  if(b<25)  return {t:"وزن طبيعي ✓", c:"good"};
+  if(b<30)  return {t:"زيادة وزن", c:"warn"};
+  if(b<35)  return {t:"سمنة درجة أولى", c:"warn"};
+  return {t:"سمنة مرتفعة", c:"warn"};
+}
+function dailyCalories(kg){
+  const bmr = 10*kg + 6.25*PROFILE.height - 5*PROFILE.age + 5;
+  const tdee = bmr*1.25;
+  return Math.max(1500, Math.round((tdee-600)/50)*50);
+}
+function esc(s){ return s.replace(/[&<>"]/g, ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch])); }
+
+/* ================= لوحة اليوم ================= */
+function renderStats(){
+  const kg = latestWeight();
+  const bmi = bmiOf(kg);
+  const cat = bmiCat(bmi);
+  const toGo = Math.max(0, kg - PROFILE.target);
+  const kcal = dailyCalories(kg);
+  document.getElementById("statsGrid").innerHTML = `
+    <div class="stat hero">
+      <div class="label">وزنك الحالي</div>
+      <div class="value num">${kg.toFixed(1)} <small>كجم</small></div>
+      <div class="sub num">باقي ${toGo.toFixed(1)} كجم للهدف</div>
+    </div>
+    <div class="stat">
+      <div class="label">مؤشر كتلة الجسم BMI</div>
+      <div class="value num">${bmi.toFixed(1)}</div>
+      <div class="sub"><span class="pill ${cat.c}">${cat.t}</span></div>
+    </div>
+    <div class="stat">
+      <div class="label">الوزن المثالي لطولك</div>
+      <div class="value num">66–72 <small>كجم</small></div>
+      <div class="sub num">لطول ${PROFILE.height} سم</div>
+    </div>
+    <div class="stat">
+      <div class="label">سعراتك اليومية</div>
+      <div class="value num">${kcal} <small>سعرة</small></div>
+      <div class="sub">للنزول 0.5–0.75 كجم أسبوعياً</div>
+    </div>`;
+  const total = PROFILE.startWeight - PROFILE.target;
+  const done = Math.min(total, Math.max(0, PROFILE.startWeight - kg));
+  const pct = Math.round(done/total*100);
+  document.getElementById("progFill").style.width = pct+"%";
+  document.getElementById("progPct").textContent = "أنجزت "+pct+"٪";
+}
+
+function renderToday(){
+  const idx = planIndexForToday();
+  const plan = DIET[idx];
+  const dateKey = todayISO();
+  document.getElementById("todayMealsTitle").textContent = "وجبات اليوم — "+plan.day;
+
+  const mealsUl = document.getElementById("todayMeals");
+  mealsUl.innerHTML = plan.meals.map((m,i)=>{
+    const key = dateKey+"_m"+i;
+    const done = !!checks[key];
+    return `<li class="${done?"done":""}"><label><input type="checkbox" data-key="${key}" ${done?"checked":""}>
+      <span class="t">${m.type}: ${esc(m.name)}</span><span class="k num">${m.kcal} سعرة</span></label></li>`;
+  }).join("");
+
+  const ex = EXERCISES[idx];
+  const exKey = dateKey+"_ex";
+  const exDone = !!checks[exKey];
+  document.getElementById("todayExercise").innerHTML =
+    `<li class="${exDone?"done":""}"><label><input type="checkbox" data-key="${exKey}" ${exDone?"checked":""}>
+      <span class="t">${esc(ex.title)}</span><span class="k">${ex.tagName}</span></label></li>`;
+
+  document.querySelectorAll('#todayMeals input, #todayExercise input').forEach(cb=>{
+    cb.addEventListener("change", ()=>{
+      if(cb.checked) checks[cb.dataset.key]=1; else delete checks[cb.dataset.key];
+      saveChecks(checks);
+      cb.closest("li").classList.toggle("done", cb.checked);
+    });
+  });
+}
+
+/* ================= سجل الوزن ================= */
+function renderWeightLog(){
+  const sorted = [...weights].sort((a,b)=>b.date.localeCompare(a.date));
+  const asc = [...weights].sort((a,b)=>a.date.localeCompare(b.date));
+  const tbody = document.getElementById("wlogBody");
+  tbody.innerHTML = sorted.map(w=>{
+    const i = asc.findIndex(x=>x.date===w.date && x.kg===w.kg);
+    let diff = "";
+    if(i>0){
+      const d = w.kg - asc[i-1].kg;
+      if(Math.abs(d)>=0.05) diff = `<span class="num ${d<0?"diff-down":"diff-up"}">${d<0?"▼":"▲"} ${Math.abs(d).toFixed(1)}</span>`;
+      else diff = `<span class="num">—</span>`;
+    } else diff = `<span style="color:var(--muted)">البداية</span>`;
+    return `<tr><td class="num">${fmtDate(w.date)}</td><td class="num"><b>${w.kg.toFixed(1)}</b> كجم</td><td>${diff}</td>
+      <td style="text-align:left"><button class="del" data-date="${w.date}" data-kg="${w.kg}" aria-label="حذف">✕</button></td></tr>`;
+  }).join("");
+  tbody.querySelectorAll("button.del").forEach(b=>{
+    b.addEventListener("click", ()=>{
+      weights = weights.filter(w=>!(w.date===b.dataset.date && String(w.kg)===b.dataset.kg));
+      saveWeights(weights); renderAll();
+    });
+  });
+  renderChart();
+}
+
+function renderChart(){
+  const box = document.getElementById("chartBox");
+  const data = [...weights].sort((a,b)=>a.date.localeCompare(b.date));
+  if(data.length < 1){ box.innerHTML=""; return; }
+  const W=680, H=300, PL=44, PR=16, PT=20, PB=34;
+  const kgs = data.map(d=>d.kg);
+  let yMin = Math.min(PROFILE.target, ...kgs)-2;
+  let yMax = Math.max(...kgs)+2;
+  const x = i => data.length===1 ? PL+(W-PL-PR)/2 : PL + (W-PL-PR)*(i/(data.length-1));
+  const y = v => PT + (H-PT-PB)*(1-(v-yMin)/(yMax-yMin));
+  let grid="", labels="";
+  const step = (yMax-yMin)>16 ? 5 : 2;
+  for(let v=Math.ceil(yMin/step)*step; v<=yMax; v+=step){
+    grid += `<line x1="${PL}" y1="${y(v)}" x2="${W-PR}" y2="${y(v)}" stroke="var(--chart-grid)" stroke-width="1"/>`;
+    labels += `<text x="${PL-8}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="var(--muted)" class="num">${v}</text>`;
+  }
+  const pts = data.map((d,i)=>`${x(i)},${y(d.kg)}`).join(" ");
+  const area = `${PL},${y(yMin)+0} ${pts} ${x(data.length-1)},${H-PB}`;
+  const ty = y(PROFILE.target);
+  const first = data[0], last = data[data.length-1];
+  const xLabels = `<text x="${x(0)}" y="${H-10}" text-anchor="middle" font-size="11" fill="var(--muted)" class="num">${fmtDate(first.date)}</text>`
+    + (data.length>1? `<text x="${x(data.length-1)}" y="${H-10}" text-anchor="middle" font-size="11" fill="var(--muted)" class="num">${fmtDate(last.date)}</text>`:"");
+  box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="رسم بياني لتغير الوزن">
+    ${grid}${labels}
+    <line x1="${PL}" y1="${ty}" x2="${W-PR}" y2="${ty}" stroke="var(--amber)" stroke-width="1.5" stroke-dasharray="6 4"/>
+    <text x="${W-PR}" y="${ty-6}" text-anchor="end" font-size="11" fill="var(--amber)" font-weight="700">الهدف ${PROFILE.target} كجم</text>
+    ${data.length>1? `<polygon points="${area}" fill="var(--accent)" opacity="0.08"/>
+    <polyline points="${pts}" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`:""}
+    ${data.map((d,i)=>`<circle cx="${x(i)}" cy="${y(d.kg)}" r="${i===data.length-1?5:3.5}" fill="var(--accent)" ${i===data.length-1?'stroke="var(--card)" stroke-width="2"':""}/>`).join("")}
+    <text x="${x(data.length-1)}" y="${y(last.kg)-12}" text-anchor="middle" font-size="13" font-weight="800" fill="var(--accent-ink)" class="num">${last.kg.toFixed(1)}</text>
+    ${xLabels}
+  </svg>`;
+}
+
+document.getElementById("weightForm").addEventListener("submit", e=>{
+  e.preventDefault();
+  const kg = parseFloat(document.getElementById("wInput").value);
+  const date = document.getElementById("wDate").value;
+  if(!kg || !date) return;
+  weights = weights.filter(w=>w.date!==date);
+  weights.push({date, kg});
+  saveWeights(weights);
+  document.getElementById("wInput").value="";
+  renderAll();
+});
+
+/* ================= الرجيم ================= */
+let dietDay = planIndexForToday();
+function renderDietNav(){
+  document.getElementById("dietDayNav").innerHTML = DIET.map((d,i)=>
+    `<button class="${i===dietDay?"active":""}" data-i="${i}">${d.day}${i===planIndexForToday()?" •":""}</button>`).join("");
+  document.querySelectorAll("#dietDayNav button").forEach(b=>{
+    b.addEventListener("click", ()=>{ dietDay=+b.dataset.i; renderDietNav(); renderDietDay(); });
+  });
+}
+function renderDietDay(){
+  const d = DIET[dietDay];
+  const total = d.meals.reduce((s,m)=>s+m.kcal,0);
+  document.getElementById("dietDayView").innerHTML = d.meals.map(m=>`
+    <details class="meal">
+      <summary>
+        <span class="mtype">${m.type}</span>
+        <span class="mname">${esc(m.name)}</span>
+        <span class="mkcal num">${m.kcal} سعرة</span>
+        <span class="arrow">‹</span>
+      </summary>
+      <div class="body">
+        <h4>المقادير</h4>
+        <ul>${m.ing.map(i=>`<li>${esc(i)}</li>`).join("")}</ul>
+        <h4>طريقة التحضير</h4>
+        <ol>${m.steps.map(s=>`<li>${esc(s)}</li>`).join("")}</ol>
+      </div>
+    </details>`).join("") + `<div class="day-total num">مجموع اليوم ≈ ${total} سعرة</div>`;
+}
+
+/* ================= التمارين ================= */
+function renderExercises(){
+  const todayIdx = planIndexForToday();
+  document.getElementById("exList").innerHTML = EXERCISES.map((e,i)=>`
+    <div class="ex-day ${i===todayIdx?"today-ex":""}">
+      <div class="ex-head">
+        <span class="dname">${e.day}${i===todayIdx?" (اليوم)":""}</span>
+        <span class="dtag ${e.tag}">${e.tagName}</span>
+      </div>
+      <ul>${e.items.map(it=>`<li>${it}</li>`).join("")}</ul>
+    </div>`).join("");
+}
+
+/* ================= التبويبات ================= */
+document.querySelectorAll("nav.tabs button").forEach(b=>{
+  b.addEventListener("click", ()=>{
+    document.querySelectorAll("nav.tabs button").forEach(x=>x.classList.remove("active"));
+    document.querySelectorAll(".section").forEach(x=>x.classList.remove("active"));
+    b.classList.add("active");
+    document.getElementById("sec-"+b.dataset.sec).classList.add("active");
+    window.scrollTo({top:0});
+  });
+});
+
+/* ================= تشغيل ================= */
+function renderAll(){
+  renderStats(); renderToday(); renderWeightLog(); renderDietNav(); renderDietDay(); renderExercises();
+}
+document.getElementById("todayDate").textContent =
+  new Date().toLocaleDateString("ar-SA-u-ca-gregory-nu-latn", {weekday:"long", day:"numeric", month:"long", year:"numeric"});
+document.getElementById("wDate").value = todayISO();
+renderAll();
+</script>
+
+</body>
+</html>
